@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+desktop/node_modules/
+
+# Build outputs
+dist/
+desktop/dist/
+*.tsbuildinfo
+
+# Environment & secrets
+.env
+.env.*
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+
+# Local unreferenced scratch / raw source exports
+data.xlsx
+public/Generated video 1.mp4
+public/Generated Image December 05, 2026 - 1_06AM.jpg

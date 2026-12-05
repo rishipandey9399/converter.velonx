@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cv-bg" x1="8" y1="4" x2="56" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#261b14" />
+      <stop offset="100%" stop-color="#101010" />
+    </linearGradient>
+    <radialGradient id="cv-glow" cx="50%" cy="50%" r="54%">
+      <stop offset="0%" stop-color="#ff8a3d" stop-opacity="0.28" />
+      <stop offset="68%" stop-color="#ff8a3d" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#ff8a3d" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="cv-sheen" x1="10" y1="2" x2="54" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="cv-arc" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffc382" />
+      <stop offset="55%" stop-color="#ff8a3d" />
+      <stop offset="100%" stop-color="#e65c14" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#cv-bg)" />
+  <rect x="2" y="2" width="60" height="60" rx="15" fill="url(#cv-glow)" />
+  <path d="M4 17C4 9.27 10.27 3 18 3h28c7.73 0 14 6.27 14 14v10C48 21 20 21 4 27V17Z" fill="url(#cv-sheen)" />
+  <rect x="2.5" y="2.5" width="59" height="59" rx="14.5" stroke="#ffe0c6" stroke-opacity="0.22" />
+  <path d="M45.21 43.48A17.5 17.5 0 0 1 25.73 48.34" stroke="url(#cv-arc)" stroke-width="5.8" stroke-linecap="round" />
+  <path d="M17.66 42.04A17.5 17.5 0 0 1 17.66 21.96" stroke="url(#cv-arc)" stroke-width="5.8" stroke-linecap="round" />
+  <path d="M25.73 15.66A17.5 17.5 0 0 1 43.71 18.99" stroke="url(#cv-arc)" stroke-width="5.8" stroke-linecap="round" />
+  <path d="M40.09 22.14L49.35 25.48L47.33 15.84Z" fill="#ff944d" stroke="#ff944d" stroke-width="1.2" stroke-linejoin="round" />
+  <circle cx="32" cy="32" r="8.2" fill="#ff8a3d" fill-opacity="0.22" />
+  <circle cx="32" cy="32" r="4.6" fill="#f2ede6" />
+</svg>
