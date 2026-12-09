@@ -1430,16 +1430,13 @@ export function LandingPage({ onOpenApp, onSelectTool, onOpenWindowsModal }: Lan
           <button
             type="button"
             className="p-pill-btn"
-            aria-label="Install Windows Explorer Donut App"
+            aria-label="Download desktop app"
             onClick={onOpenWindowsModal}
           >
             <svg viewBox="0 0 18 18" fill="none" aria-hidden="true">
-              <path
-                d="M2 3.2L8.3 2.3V8.3H2V3.2ZM9.7 2.1L16 1.2V8.3H9.7V2.1ZM2 9.7H8.3V15.7L2 14.8V9.7ZM9.7 9.7H16V16.8L9.7 15.9V9.7Z"
-                fill="currentColor"
-              />
+              <path d="M9 2.2V11.3M5.7 8.3L9 11.6L12.3 8.3M3.2 14.7H14.8" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
-            <span className="p-pill-btn-text">WINDOWS</span>
+            <span className="p-pill-btn-text">DOWNLOAD</span>
           </button>
 
           <button
@@ -1741,7 +1738,7 @@ export function LandingPage({ onOpenApp, onSelectTool, onOpenWindowsModal }: Lan
               <ArrowRightSvg />
             </button>
             <button type="button" className="p-footer-link" onClick={onOpenWindowsModal}>
-              <span>INSTALL WINDOWS DONUT</span>
+              <span>DOWNLOAD DESKTOP APP</span>
               <ArrowRightSvg />
             </button>
           </div>
