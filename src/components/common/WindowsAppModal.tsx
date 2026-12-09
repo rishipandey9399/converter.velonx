@@ -1,4 +1,4 @@
-import { CheckCircle2, FolderCheck, Keyboard, MousePointerClick, X } from 'lucide-react';
+import { CheckCircle2, Download, FolderCheck, Keyboard, MousePointerClick, X } from 'lucide-react';
 import { ConverterLogo } from './ConverterLogo';
 import { CopyButton } from './CopyButton';
 
@@ -11,6 +11,8 @@ npm run build
 cd desktop
 npm install
 npm run build:win`;
+
+const WINDOWS_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/latest/download/Converter-1.0.0-win-x64-nsis.exe';
 
 export function WindowsAppModal({ onClose }: WindowsAppModalProps) {
   return (
@@ -64,6 +66,22 @@ export function WindowsAppModal({ onClose }: WindowsAppModalProps) {
               Converted files are written straight to the same Explorer folder with collision-safe names.
             </p>
           </div>
+        </div>
+
+        <div className="nb-card-flat p-3.5 bg-[var(--paper)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="font-semibold text-xs text-[var(--ink)]">Download the Windows app</div>
+            <p className="text-[11px] text-[var(--ink-3)] leading-relaxed">
+              Download the Windows installer directly. Conversion stays local after installation.
+            </p>
+          </div>
+          <a
+            href={WINDOWS_INSTALLER_URL}
+            className="nb-btn nb-btn-primary text-xs py-1.5 px-3 inline-flex items-center justify-center gap-1.5 shrink-0"
+          >
+            <Download className="w-3.5 h-3.5" />
+            Download installer
+          </a>
         </div>
 
         <div className="nb-card-flat p-3.5 bg-[var(--paper)] space-y-2.5">
