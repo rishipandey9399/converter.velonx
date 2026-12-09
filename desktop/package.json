@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win nsis portable"
+    "build:win": "electron-builder --win nsis portable",
+    "build:mac": "electron-builder --mac dmg zip"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -15,6 +16,7 @@
   "build": {
     "appId": "com.converter.desktop",
     "productName": "Converter",
+    "artifactName": "Converter-${version}-${os}-${arch}-${target}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -39,8 +41,14 @@
           "target": "portable",
           "arch": ["x64"]
         }
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg",
+        "zip"
       ],
-      "artifactName": "Converter-${version}-win-${arch}-${target}.${ext}"
+      "category": "public.app-category.utilities"
     },
     "nsis": {
       "oneClick": false,
