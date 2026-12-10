@@ -326,6 +326,12 @@ if (!gotLock) {
   app.whenReady().then(async () => {
     await startStaticServer();
 
+    // Repair the Explorer entry on first launch in case the installer was
+    // upgraded, extracted, or ran without executing its NSIS custom hook.
+    if (process.platform === 'win32' && !(await isContextMenuEnabled())) {
+      await setContextMenuEnabled(true);
+    }
+
     ipcMain.on('donut:ready', () => {
       donutReady = true;
       if (queuedDonutPaths && donutWindow && !donutWindow.isDestroyed()) {

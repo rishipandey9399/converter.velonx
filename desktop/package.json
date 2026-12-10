@@ -1,6 +1,6 @@
 {
   "name": "converter-desktop",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "description": "Windows & Desktop local installer for Converter with File Explorer radial Donut integration.",
   "main": "main.cjs",
   "private": true,
