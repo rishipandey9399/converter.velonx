@@ -1,7 +1,7 @@
 {
   "name": "velonx-converter",
   "private": true,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "100% browser-local universal file converter & 35-tool utility suite.",
   "type": "module",
   "scripts": {

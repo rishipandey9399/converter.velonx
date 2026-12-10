@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import * as path from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 
 const require = createRequire(import.meta.url);
@@ -27,7 +28,10 @@ describe('desktop Windows Explorer helpers', () => {
   });
 
   it('resolves non-colliding output filenames beside the original file', () => {
-    const existing = new Set(['/Users/demo/Pictures/photo.webp', '/Users/demo/Pictures/photo (1).webp']);
+    const existing = new Set([
+      path.join('/Users/demo/Pictures', 'photo.webp'),
+      path.join('/Users/demo/Pictures', 'photo (1).webp'),
+    ]);
     const res = resolveNonCollidingPath('/Users/demo/Pictures', 'photo.webp', (p) => existing.has(p));
     expect(res.filename).toBe('photo (2).webp');
     expect(res.fullPath).toContain('photo (2).webp');
