@@ -1,13 +1,13 @@
 {
   "name": "converter-desktop",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Windows & Desktop local installer for Converter with File Explorer radial Donut integration.",
   "main": "main.cjs",
   "private": true,
   "scripts": {
     "start": "electron .",
-    "build:win": "electron-builder --win nsis",
-    "build:mac": "electron-builder --mac dmg zip --universal"
+    "build:win": "electron-builder --win nsis --publish never",
+    "build:mac": "electron-builder --mac dmg zip --universal --publish never"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -17,24 +17,30 @@
     "appId": "com.converter.desktop",
     "productName": "Converter",
     "directories": {
-      "output": "release"
+      "output": "release",
+      "buildResources": "build"
     },
     "files": [
       "main.cjs",
       "preload.cjs",
       "helpers.cjs",
       "windows/**/*",
+      "build/icon.png",
       {
         "from": "../dist",
         "to": "dist",
-        "filter": ["**/*"]
+        "filter": [
+          "**/*"
+        ]
       }
     ],
     "win": {
       "target": "nsis",
+      "icon": "build/icon.ico",
       "artifactName": "Converter-${version}-win-x64-nsis.${ext}"
     },
     "mac": {
+      "icon": "build/icon.icns",
       "target": [
         "dmg",
         "zip"
@@ -48,7 +54,20 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico",
       "include": "windows/installer.nsh"
-    }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "rishipandey9399",
+        "repo": "converter.velonx"
+      }
+    ]
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   }
 }

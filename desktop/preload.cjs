@@ -16,5 +16,15 @@ contextBridge.exposeInMainWorld('converterDesktop', {
   showMainWindow: () => ipcRenderer.send('app:show-main'),
   getExplorerIntegrationStatus: () => ipcRenderer.invoke('explorer:get-status'),
   setContextMenuEnabled: (enabled) => ipcRenderer.invoke('explorer:set-menu', Boolean(enabled)),
+  getAvailableUpdate: () => ipcRenderer.invoke('update:get'),
+  checkForUpdates: () => ipcRenderer.invoke('update:check'),
+  openUpdate: () => ipcRenderer.invoke('update:open'),
+  downloadUpdate: () => ipcRenderer.invoke('update:download'),
+  installUpdate: () => ipcRenderer.invoke('update:install'),
+  onUpdateAvailable: (cb) => {
+    const listener = (_event, info) => cb(info);
+    ipcRenderer.on('update:available', listener);
+    return () => ipcRenderer.removeListener('update:available', listener);
+  },
   notify: (title, body) => ipcRenderer.send('desktop:notify', { title, body }),
 });

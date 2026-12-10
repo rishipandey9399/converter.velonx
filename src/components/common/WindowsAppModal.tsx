@@ -1,14 +1,52 @@
 import { Download, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { ConverterLogo } from './ConverterLogo';
 
 interface WindowsAppModalProps {
   onClose: () => void;
 }
 
-const WINDOWS_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/download/v1.0.5/Converter-1.0.5-win-x64-nsis.exe';
-const MAC_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/download/v1.0.5/Converter-1.0.5-mac-universal.dmg';
+const RELEASES_PAGE_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/latest';
+const LATEST_RELEASE_API = 'https://api.github.com/repos/rishipandey9399/converter.velonx/releases/latest';
+
+interface InstallerLinks {
+  windows: string;
+  mac: string;
+}
+
+/** Resolve the newest installers; falls back to the releases page if the lookup fails. */
+function useInstallerLinks(): InstallerLinks {
+  const [links, setLinks] = useState<InstallerLinks>({
+    windows: RELEASES_PAGE_URL,
+    mac: RELEASES_PAGE_URL,
+  });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(LATEST_RELEASE_API, {
+      headers: { Accept: 'application/vnd.github+json' },
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((release: { assets?: { name: string; browser_download_url: string }[] } | null) => {
+        const assets = release?.assets ?? [];
+        const find = (re: RegExp) => assets.find((a) => re.test(a.name))?.browser_download_url;
+        setLinks({
+          windows: find(/-win-.*\.exe$/i) ?? RELEASES_PAGE_URL,
+          mac: find(/-mac-.*\.dmg$/i) ?? RELEASES_PAGE_URL,
+        });
+      })
+      .catch(() => {
+        /* keep the releases-page fallback */
+      });
+    return () => controller.abort();
+  }, []);
+
+  return links;
+}
 
 export function WindowsAppModal({ onClose }: WindowsAppModalProps) {
+  const links = useInstallerLinks();
   return (
     <div className="fixed inset-0 z-50 bg-black/30 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto" onClick={onClose}>
       <div
@@ -36,14 +74,14 @@ export function WindowsAppModal({ onClose }: WindowsAppModalProps) {
           <div className="text-xs font-semibold text-[var(--ink)]">Choose your platform</div>
           <div className="grid grid-cols-2 gap-2.5">
             <a
-              href={WINDOWS_INSTALLER_URL}
+              href={links.windows}
               className="nb-btn nb-btn-primary text-xs py-2.5 inline-flex items-center justify-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5" />
               Windows
             </a>
             <a
-              href={MAC_INSTALLER_URL}
+              href={links.mac}
               className="nb-btn text-xs py-2.5 inline-flex items-center justify-center gap-1.5"
             >
               <Download className="w-3.5 h-3.5" />

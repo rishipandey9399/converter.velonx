@@ -98,7 +98,53 @@ function createFileBatchCoalescer(delayMs, onFlush) {
   };
 }
 
+/**
+ * Compare "v1.2.3"-style versions. Returns 1 if a > b, -1 if a < b, 0 if equal.
+ * Pre-release suffixes (e.g. "-beta.1") are ignored.
+ */
+function compareVersions(a, b) {
+  const parse = (v) =>
+    String(v || '')
+      .trim()
+      .replace(/^v/i, '')
+      .split(/[-+]/)[0]
+      .split('.')
+      .map((n) => Number.parseInt(n, 10) || 0);
+  const pa = parse(a);
+  const pb = parse(b);
+  for (let i = 0; i < Math.max(pa.length, pb.length, 3); i += 1) {
+    const x = pa[i] || 0;
+    const y = pb[i] || 0;
+    if (x > y) return 1;
+    if (x < y) return -1;
+  }
+  return 0;
+}
+
+/**
+ * Pick the installer asset for this platform from a GitHub release payload.
+ * Returns { name, url } or null when the release has nothing installable for it.
+ */
+function pickInstallerAsset(assets, platform) {
+  const list = Array.isArray(assets) ? assets : [];
+  const matchers =
+    platform === 'win32'
+      ? [/-win-.*\.exe$/i]
+      : platform === 'darwin'
+        ? [/-mac-.*\.dmg$/i]
+        : [];
+  for (const re of matchers) {
+    const hit = list.find((a) => a && typeof a.name === 'string' && re.test(a.name));
+    if (hit && typeof hit.browser_download_url === 'string') {
+      return { name: hit.name, url: hit.browser_download_url };
+    }
+  }
+  return null;
+}
+
 module.exports = {
+  compareVersions,
+  pickInstallerAsset,
   sanitizeBasename,
   resolveNonCollidingPath,
   parseCliFileArgs,

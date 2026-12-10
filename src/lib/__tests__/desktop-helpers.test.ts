@@ -56,3 +56,32 @@ describe('desktop Windows Explorer helpers', () => {
     vi.useRealTimers();
   });
 });
+
+describe('update helpers', () => {
+  const { compareVersions, pickInstallerAsset } = require('../../../desktop/helpers.cjs') as {
+    compareVersions: (a: string, b: string) => number;
+    pickInstallerAsset: (
+      assets: unknown,
+      platform: string,
+    ) => { name: string; url: string } | null;
+  };
+
+  it('compares versions numerically, ignoring a leading v', () => {
+    expect(compareVersions('v1.0.6', '1.0.5')).toBe(1);
+    expect(compareVersions('1.0.5', '1.0.5')).toBe(0);
+    expect(compareVersions('1.0.9', '1.0.10')).toBe(-1);
+    expect(compareVersions('2.0', '1.9.9')).toBe(1);
+  });
+
+  it('picks the installer for the platform', () => {
+    const assets = [
+      { name: 'Converter-1.0.6-mac-universal.zip', browser_download_url: 'https://github.com/x/zip' },
+      { name: 'Converter-1.0.6-mac-universal.dmg', browser_download_url: 'https://github.com/x/dmg' },
+      { name: 'Converter-1.0.6-win-x64-nsis.exe', browser_download_url: 'https://github.com/x/exe' },
+    ];
+    expect(pickInstallerAsset(assets, 'win32')?.url).toBe('https://github.com/x/exe');
+    expect(pickInstallerAsset(assets, 'darwin')?.url).toBe('https://github.com/x/dmg');
+    expect(pickInstallerAsset(assets, 'linux')).toBeNull();
+    expect(pickInstallerAsset(undefined, 'win32')).toBeNull();
+  });
+});

@@ -1,6 +1,7 @@
 import { Loader2, RefreshCw } from 'lucide-react';
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { SearchModal } from './components/common/SearchModal';
+import { UpdateBanner } from './components/common/UpdateBanner';
 import { WindowsAppModal } from './components/common/WindowsAppModal';
 import { DesktopDonutApp } from './components/donut/DesktopDonutApp';
 import {
@@ -362,6 +363,7 @@ function AppShell() {
       {donutEditorOpen && <DonutProfileEditor onClose={() => setDonutEditorOpen(false)} />}
       {presetsOpen && <PresetManagerModal onClose={() => setPresetsOpen(false)} />}
       {windowsAppOpen && <WindowsAppModal onClose={() => setWindowsAppOpen(false)} />}
+      <UpdateBanner />
     </div>
   );
 }

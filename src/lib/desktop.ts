@@ -18,6 +18,19 @@ export interface DesktopFilePayload {
   bytes: Uint8Array;
 }
 
+export interface DesktopUpdateInfo {
+  version: string;
+  currentVersion: string;
+  url: string;
+  /** true when `url` points straight at the installer for this platform */
+  direct: boolean;
+  /** true when the app can download and install the update itself (Windows) */
+  auto: boolean;
+  status: 'available' | 'downloading' | 'ready';
+  /** download progress, 0-100 */
+  percent: number;
+}
+
 export interface ConverterDesktopBridge {
   isDesktop: true;
   platform: string;
@@ -33,6 +46,12 @@ export interface ConverterDesktopBridge {
   showMainWindow: () => void;
   getExplorerIntegrationStatus: () => Promise<ExplorerIntegrationStatus>;
   setContextMenuEnabled: (enabled: boolean) => Promise<ExplorerIntegrationStatus>;
+  getAvailableUpdate: () => Promise<DesktopUpdateInfo | null>;
+  checkForUpdates: () => Promise<DesktopUpdateInfo | null>;
+  openUpdate: () => Promise<boolean>;
+  downloadUpdate: () => Promise<boolean>;
+  installUpdate: () => Promise<boolean>;
+  onUpdateAvailable: (cb: (info: DesktopUpdateInfo | null) => void) => () => void;
   notify: (title: string, body: string) => void;
 }
 

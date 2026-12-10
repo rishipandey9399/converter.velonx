@@ -8,16 +8,24 @@ const {
   ipcMain,
   nativeImage,
   screen,
+  shell,
 } = require('electron');
 const { execFile } = require('node:child_process');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
 const {
+  compareVersions,
   createFileBatchCoalescer,
   parseCliFileArgs,
+  pickInstallerAsset,
   resolveNonCollidingPath,
 } = require('./helpers.cjs');
+
+const RELEASES_REPO = 'rishipandey9399/converter.velonx';
+const RELEASES_API = `https://api.github.com/repos/${RELEASES_REPO}/releases/latest`;
+const UPDATE_URL_PREFIX = `https://github.com/${RELEASES_REPO}/`;
+const UPDATE_CHECK_INTERVAL_MS = 6 * 60 * 60 * 1000;
 
 const HOTKEY = 'CommandOrControl+Alt+C';
 const REG_KEY = 'HKCU\\Software\\Classes\\*\\shell\\ConverterDonut';
@@ -83,6 +91,149 @@ function startStaticServer() {
   });
 }
 
+// ---- Update check -------------------------------------------------------
+// Windows (installed build): electron-updater downloads the new installer and
+// installs it silently. Everywhere else, or if the updater cannot work (for
+// example the release has no latest.yml), we look at the latest GitHub release
+// and let the user download the installer. The renderer never supplies a URL;
+// only one found here (and only on github.com/<repo>) can be opened.
+//
+// availableUpdate: { version, currentVersion, url, direct, auto, status, percent }
+//   status: 'available' | 'downloading' | 'ready'
+let availableUpdate = null;
+let autoUpdater = null;
+let updaterBroken = false;
+
+function broadcastUpdate() {
+  for (const win of BrowserWindow.getAllWindows()) {
+    if (!win.isDestroyed() && win !== donutWindow) win.webContents.send('update:available', availableUpdate);
+  }
+}
+
+function setUpdate(patch) {
+  availableUpdate = patch && { ...(availableUpdate || {}), ...patch };
+  broadcastUpdate();
+}
+
+function canAutoUpdate() {
+  return app.isPackaged && process.platform === 'win32' && !updaterBroken;
+}
+
+function getAutoUpdater() {
+  if (autoUpdater) return autoUpdater;
+  ({ autoUpdater } = require('electron-updater'));
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.logger = null;
+
+  autoUpdater.on('update-available', (info) => {
+    const version = String(info.version || '');
+    if (!version || compareVersions(version, app.getVersion()) <= 0) return;
+    // Keep an in-flight download/ready state for the same version.
+    if (availableUpdate?.auto && availableUpdate.version === version) return;
+    setUpdate({
+      version,
+      currentVersion: app.getVersion(),
+      url: `${UPDATE_URL_PREFIX}releases/tag/v${version}`,
+      direct: true,
+      auto: true,
+      status: 'available',
+      percent: 0,
+    });
+  });
+  autoUpdater.on('update-not-available', () => {
+    if (availableUpdate?.auto) setUpdate(null);
+  });
+  autoUpdater.on('download-progress', (p) => {
+    const percent = Math.max(0, Math.min(100, Math.round(p.percent || 0)));
+    if (availableUpdate?.status !== 'downloading' || availableUpdate.percent !== percent) {
+      setUpdate({ status: 'downloading', percent });
+    }
+  });
+  autoUpdater.on('update-downloaded', () => setUpdate({ status: 'ready', percent: 100 }));
+  return autoUpdater;
+}
+
+async function checkViaGithub() {
+  try {
+    const res = await fetch(RELEASES_API, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'converter-desktop' },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return availableUpdate;
+    const release = await res.json();
+    const latest = String(release.tag_name || '');
+    if (!latest || release.draft || release.prerelease) return availableUpdate;
+    if (compareVersions(latest, app.getVersion()) <= 0) {
+      if (availableUpdate && !availableUpdate.auto) setUpdate(null);
+      return availableUpdate;
+    }
+    const asset = pickInstallerAsset(release.assets, process.platform);
+    const url = asset?.url || String(release.html_url || '');
+    if (!url.startsWith(UPDATE_URL_PREFIX)) return availableUpdate;
+    const version = latest.replace(/^v/i, '');
+    if (!availableUpdate || availableUpdate.version !== version) {
+      setUpdate({
+        version,
+        currentVersion: app.getVersion(),
+        url,
+        direct: Boolean(asset),
+        auto: false,
+        status: 'available',
+        percent: 0,
+      });
+    }
+    return availableUpdate;
+  } catch {
+    // Offline or rate-limited: try again at the next interval.
+    return availableUpdate;
+  }
+}
+
+async function checkForUpdates() {
+  // Don't disturb a download that is already running or finished.
+  if (availableUpdate?.auto && availableUpdate.status !== 'available') return availableUpdate;
+  if (canAutoUpdate()) {
+    try {
+      await getAutoUpdater().checkForUpdates();
+      return availableUpdate;
+    } catch {
+      // No latest.yml on the release, or the updater is blocked: use the link fallback.
+      updaterBroken = true;
+    }
+  }
+  return checkViaGithub();
+}
+
+async function downloadUpdate() {
+  if (!availableUpdate?.auto || availableUpdate.status !== 'available') return false;
+  setUpdate({ status: 'downloading', percent: 0 });
+  try {
+    await getAutoUpdater().downloadUpdate();
+    return true;
+  } catch {
+    // Download failed: fall back to the browser download of the same release.
+    updaterBroken = true;
+    setUpdate({ auto: false, status: 'available', percent: 0 });
+    return false;
+  }
+}
+
+function installUpdate() {
+  if (!availableUpdate?.auto || availableUpdate.status !== 'ready') return false;
+  // Let the window close handler quit instead of hiding to the tray.
+  app.isQuiting = true;
+  getAutoUpdater().quitAndInstall(true, true);
+  return true;
+}
+
+// Converter logo, shipped inside the app package (see "files" in package.json).
+let appIcon = null;
+function getAppIcon() {
+  if (!appIcon) appIcon = nativeImage.createFromPath(path.join(__dirname, 'build', 'icon.png'));
+  return appIcon;
+}
+
 function createMainWindow() {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.show();
@@ -96,6 +247,7 @@ function createMainWindow() {
     minWidth: 420,
     minHeight: 540,
     title: 'Converter',
+    icon: getAppIcon(),
     show: false,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
@@ -275,10 +427,7 @@ async function setContextMenuEnabled(enable) {
 }
 
 function createTray() {
-  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#161618"/><circle cx="16" cy="16" r="9" fill="none" stroke="#f7cf46" stroke-width="5"/></svg>`;
-  const icon = nativeImage.createFromDataURL(
-    `data:image/svg+xml;base64,${Buffer.from(svgIcon).toString('base64')}`,
-  );
+  const icon = getAppIcon().resize({ width: 32, height: 32, quality: 'best' });
   tray = new Tray(icon);
   tray.setToolTip('Converter — Press Ctrl+Alt+C in File Explorer');
   const menu = Menu.buildFromTemplate([
@@ -386,6 +535,16 @@ if (!gotLock) {
       hotkey: HOTKEY,
     }));
 
+    ipcMain.handle('update:get', () => availableUpdate);
+    ipcMain.handle('update:check', () => checkForUpdates());
+    ipcMain.handle('update:download', () => downloadUpdate());
+    ipcMain.handle('update:install', () => installUpdate());
+    ipcMain.handle('update:open', async () => {
+      if (!availableUpdate || !availableUpdate.url.startsWith(UPDATE_URL_PREFIX)) return false;
+      await shell.openExternal(availableUpdate.url);
+      return true;
+    });
+
     ipcMain.handle('explorer:set-menu', async (_e, enabled) => setContextMenuEnabled(Boolean(enabled)));
 
     globalShortcut.register(HOTKEY, async () => {
@@ -401,6 +560,11 @@ if (!gotLock) {
     });
 
     createTray();
+
+    if (app.isPackaged) {
+      setTimeout(() => void checkForUpdates(), 5000);
+      setInterval(() => void checkForUpdates(), UPDATE_CHECK_INTERVAL_MS).unref();
+    }
 
     const initial = parseCliFileArgs(process.argv);
     const startHidden = process.argv.includes('--background');
