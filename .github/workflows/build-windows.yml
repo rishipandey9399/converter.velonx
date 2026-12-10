@@ -66,7 +66,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Converter-macOS
-          path: desktop/release/*.{dmg,zip}
+          path: |
+            desktop/release/*.dmg
+            desktop/release/*.zip
 
   publish-release:
     if: startsWith(github.ref, 'refs/tags/')
