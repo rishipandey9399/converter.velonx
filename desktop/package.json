@@ -1,13 +1,13 @@
 {
   "name": "converter-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Windows & Desktop local installer for Converter with File Explorer radial Donut integration.",
   "main": "main.cjs",
   "private": true,
   "scripts": {
     "start": "electron .",
     "build:win": "electron-builder --win nsis portable",
-    "build:mac": "electron-builder --mac dmg zip"
+    "build:mac": "electron-builder --mac dmg zip --universal"
   },
   "devDependencies": {
     "electron": "^35.1.5",
@@ -16,7 +16,6 @@
   "build": {
     "appId": "com.converter.desktop",
     "productName": "Converter",
-    "artifactName": "Converter-${version}-${os}-${arch}-${target}.${ext}",
     "directories": {
       "output": "release"
     },
@@ -41,13 +40,15 @@
           "target": "portable",
           "arch": ["x64"]
         }
-      ]
+      ],
+      "artifactName": "Converter-${version}-win-${arch}-${target}.${ext}"
     },
     "mac": {
       "target": [
         "dmg",
         "zip"
       ],
+      "artifactName": "Converter-${version}-mac-${arch}.${ext}",
       "category": "public.app-category.utilities"
     },
     "nsis": {
