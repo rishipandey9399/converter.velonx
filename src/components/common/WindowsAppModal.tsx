@@ -5,8 +5,8 @@ interface WindowsAppModalProps {
   onClose: () => void;
 }
 
-const WINDOWS_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/latest/download/Converter-1.0.3-win-x64-nsis.exe';
-const MAC_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/latest/download/Converter-1.0.3-mac-universal.dmg';
+const WINDOWS_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/latest/download/Converter-1.0.4-win-x64-nsis.exe';
+const MAC_INSTALLER_URL = 'https://github.com/rishipandey9399/converter.velonx/releases/latest/download/Converter-1.0.4-mac-universal.dmg';
 
 export function WindowsAppModal({ onClose }: WindowsAppModalProps) {
   return (
